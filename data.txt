@@ -1,0 +1,176 @@
+# Project Overview: WMS Enterprise
+### Warehouse Management System — Academic Report (Pearson BTEC Level 5, Unit 36: Application Development)
+
+---
+
+## 1. Project Name
+
+The project is entitled **WMS Enterprise** (Warehouse Management System Enterprise Edition). It is a full-stack, web-based business application developed to support the operational management of warehouse inventory, product catalogues, stock movements, and user access within a multi-location storage environment. The application comprises a dedicated RESTful API server and a modern single-page web client, integrated through secure HTTP communication and deployed as a decoupled three-tier architecture suitable for small to medium-sized warehouse operations.
+
+---
+
+## 2. Business Problem Addressed
+
+Many small and medium enterprises continue to manage warehouse operations through manual processes such as spreadsheets, paper-based stock records, and informal communication between staff. These approaches introduce significant operational risks, including inaccurate stock counts, delayed identification of low-stock items, lack of accountability for stock adjustments, and inability to track inventory across multiple warehouse locations in a consistent manner. Furthermore, without a centralised digital system, businesses struggle to maintain an auditable history of stock movements, which is essential for financial reporting, regulatory compliance, and internal control.
+
+WMS Enterprise addresses this business problem by providing a centralised, role-aware platform that separates product catalogue management from warehouse stock tracking, records every stock movement automatically, and presents real-time operational insights through a unified dashboard. The system reflects industry-standard warehouse management practice, whereby product metadata (such as SKU, price, and category) is maintained independently from physical stock quantities, which vary by warehouse location and change through formal stock operations.
+
+---
+
+## 3. Main Objectives of the System
+
+The primary objective of WMS Enterprise is to deliver a functional business application that enables organisations to manage warehouse inventory efficiently, securely, and transparently. The system aims to provide a complete product catalogue with search, filtering, and pagination capabilities; maintain accurate stock levels on a per-product, per-warehouse basis; support standard warehouse operations including stock receipt (Stock In), stock dispatch (Stock Out), inter-warehouse transfer, and physical inventory audit; and generate an immutable transaction history for all stock-related activities.
+
+Secondary objectives include the implementation of role-based access control to restrict sensitive operations according to staff responsibilities; the provision of analytical dashboards to support managerial decision-making; the enablement of data export for external reporting; and the delivery of user-facing documentation and interactive onboarding to reduce training overhead. From an academic perspective, the project also demonstrates the application of appropriate software development methodologies, structured system design, API integration, and comprehensive supporting documentation as required by the Unit 36 assignment brief.
+
+---
+
+## 4. Target Users
+
+WMS Enterprise is designed for three distinct categories of organisational users, each mapped to a defined system role.
+
+**Administrators** represent senior IT or operations personnel responsible for the overall configuration and governance of the system. Administrators possess full access to all modules, including user management, warehouse administration, product management, inventory operations, and transaction reporting. Their primary responsibilities include assigning roles to staff, creating and maintaining warehouse locations, and overseeing system-wide data integrity.
+
+**Warehouse Managers** represent operational supervisors who manage day-to-day stock activities without requiring access to user administration functions. Managers can create, edit, and delete products; perform all stock operations including Stock In, Stock Out, Transfer, and Audit; view transaction histories; and access dashboard analytics. This role reflects the typical responsibilities of a warehouse supervisor or inventory controller within a commercial environment.
+
+**Warehouse Users** represent general staff members who require read-only access to operational data. Users can view the dashboard, browse the product catalogue, inspect current inventory levels, and review transaction histories, but cannot modify products, execute stock movements, or access administrative functions. This role supports scenarios where floor staff or auditors require visibility without the authority to alter records.
+
+Additionally, unauthenticated visitors may access registration, login, and password recovery interfaces, enabling self-service account creation subject to default role assignment policies defined by the system administrator.
+
+---
+
+## 5. Core Features and Functionalities
+
+WMS Enterprise implements a modular feature architecture organised into distinct functional domains, each addressing a specific aspect of warehouse management.
+
+The **Authentication Module** provides user registration, secure login, session management through JSON Web Tokens, automatic token refresh, logout functionality, and password recovery via email-based reset links. In development environments, password reset links are logged to the server console when SMTP is unavailable, ensuring uninterrupted testing capability.
+
+The **Products Module** delivers full create, read, update, and delete functionality for the product catalogue. Products are defined by attributes including SKU, name, price, category, and optional product image. The module supports text-based search, category and price filtering, paginated list views, individual product detail pages, QR code generation for product identification, and image upload with server-side file handling. Importantly, product records do not contain stock quantity; this design decision reflects standard warehouse management practice and is explained within the integrated user guide.
+
+The **Inventory Module** manages physical stock levels through a dedicated inventory table that associates each product with a specific warehouse and records the current quantity and minimum stock threshold. Users with appropriate permissions may perform Stock In operations to increase inventory, Stock Out operations with server-side validation to prevent over-dispatch, Transfer operations to move stock between warehouses, and Audit operations to reconcile system quantities against physical counts. The inventory list supports search, warehouse filtering, low-stock filtering, periodic automatic data refresh, and CSV export.
+
+The **Transactions Module** maintains a comprehensive audit trail of all stock movements. Every Stock In, Stock Out, Transfer, and Audit operation automatically generates a corresponding transaction record containing the transaction type, quantity, associated product and warehouse, executing user, optional notes, and timestamp. The module provides filterable transaction lists, date range filtering, and CSV export functionality.
+
+The **Warehouses Module** enables administrators to create, edit, and delete warehouse locations with associated address information and active/inactive status flags. Warehouses serve as the spatial dimension for inventory tracking and are referenced throughout stock operations.
+
+The **Users Module**, restricted to administrators, provides a user listing interface and the ability to modify user roles, thereby controlling access to system functionality without requiring direct database intervention.
+
+The **Dashboard Module** aggregates operational data into a managerial overview, presenting statistical cards for total products, warehouses, inventory units, and low-stock alerts, alongside graphical visualisations of inventory growth trends, stock movement activity, and warehouse distribution, supplemented by tables of low-stock items and recent transactions.
+
+The **Help and Onboarding Module** provides an in-application user guide with detailed explanations of system workflows, including the distinction between product catalogue and inventory quantity, and an interactive step-by-step tutorial with visual spotlight highlighting to orient new users.
+
+---
+
+## 6. Frontend Technologies Used
+
+The client application is built using **Next.js version 16**, employing the App Router architecture for file-based routing, server and client component separation, and middleware-based route protection. The application is implemented in **TypeScript**, providing static type safety across components, hooks, and API integration layers.
+
+The user interface is constructed using **React version 19** with a component library based on **Shadcn UI** and **Radix UI** primitives, styled through **Tailwind CSS version 4**. This combination delivers a responsive, accessible, and consistent design system across all application pages.
+
+State management and data fetching are handled by **TanStack Query (React Query)**, which provides caching, background refetching, optimistic updates, and loading and error state management for all server communication. Client-side global state, including onboarding progress and UI preferences, is managed through **Zustand**.
+
+Form handling and validation utilise **React Hook Form** in conjunction with **Zod** schema validation, ensuring that user input is validated both on the client before submission and consistently with server-side expectations. HTTP communication is performed through **Axios**, configured with request and response interceptors for automatic authentication header injection and token refresh on session expiry.
+
+Data visualisation on the dashboard is implemented using **Recharts**, providing area charts, bar charts, and pie charts for inventory analytics. User feedback is delivered through **React Hot Toast** notifications. Iconography is provided by **Lucide React**. The client package manager is **pnpm**, and the development server operates on port 3001 by default.
+
+---
+
+## 7. Backend Technologies Used
+
+The server application is implemented as a **Node.js** REST API using **Express version 5** as the HTTP framework. The entire server codebase is written in **TypeScript** and compiled for production deployment using the TypeScript compiler.
+
+Request handling follows a layered architecture comprising route definitions, controller functions, service modules, and data access through the ORM layer. Middleware components handle cross-origin resource sharing through the **CORS** library, JSON request body parsing, JWT authentication verification, role-based permission enforcement, and multipart file upload processing.
+
+Password security is implemented using **bcrypt** for salted hashing of user credentials. Authentication tokens are generated and verified using **jsonwebtoken**, supporting separate access and refresh token lifecycles. File uploads for product images are managed through **Multer** middleware with type and size validation. Password reset functionality integrates **Nodemailer** for SMTP email delivery, with a development-mode fallback that logs reset links to the server console.
+
+Product QR code generation is supported through the **QRCode** library. Database connectivity to PostgreSQL is established through the **pg** driver in conjunction with the Prisma adapter. The development environment uses **Nodemon** with **tsx** for hot reloading, and database seeding is performed through a dedicated seed script. The API server operates on port 3000 by default.
+
+---
+
+## 8. Database Technologies Used
+
+The persistent data layer is implemented using **PostgreSQL**, a relational database management system selected for its ACID compliance, robust support for complex queries and aggregations, and suitability for transactional warehouse operations where data integrity is critical.
+
+Database schema management and object-relational mapping are handled by **Prisma version 7**, which provides type-safe database access, migration management, and schema definition through a declarative schema file. The data model comprises eight primary entities: Role, User, Category, Product, Warehouse, Inventory, and InventoryTransaction, with appropriate foreign key relationships and unique constraints.
+
+The schema enforces a one-to-many relationship between products and inventory records, allowing a single product to exist across multiple warehouses with independent quantity values. A composite unique constraint on the combination of product identifier and warehouse identifier ensures that only one inventory record exists per product per warehouse. Transaction records maintain referential integrity to inventory, product, warehouse, and user entities, forming a complete audit chain.
+
+Database migrations are version-controlled through Prisma Migrate, and a seed script populates the database with demonstration data including predefined roles, sample users, product categories, warehouses, products, inventory levels, and sample transactions to support development, testing, and academic demonstration.
+
+---
+
+## 9. Authentication and Authorization Mechanisms
+
+Authentication in WMS Enterprise is implemented using a token-based security model centred on JSON Web Tokens. Upon successful login or registration, the server issues a short-lived access token and a longer-lived refresh token, both containing encoded user identity and role information. The client stores these tokens and attaches the access token as a Bearer credential on all authenticated API requests.
+
+When an access token expires, the client automatically invokes the token refresh endpoint, exchanging a valid refresh token for a new token pair without requiring user re-authentication. If refresh fails, the session is destroyed and the user is redirected to the login page. Password recovery employs a time-limited reset token transmitted via email, which is verified server-side before permitting password change.
+
+Authorization is enforced through Role-Based Access Control with three predefined roles: Administrator, Warehouse Manager, and Warehouse User. Permissions are defined as granular capability strings covering dashboard viewing, product management, inventory management, transaction viewing, warehouse management, and user management. The server enforces permissions through dedicated middleware applied to protected routes, returning HTTP 403 responses when an authenticated user lacks the required permission. The client implements a complementary defence-in-depth strategy through Next.js middleware for route-level protection, cookie-based session detection, role-aware sidebar navigation filtering, and component-level role guards that conditionally render administrative actions.
+
+This dual-layer approach ensures that even if client-side restrictions are bypassed, the server remains the authoritative enforcement point for all sensitive operations.
+
+---
+
+## 10. API Architecture
+
+WMS Enterprise implements a RESTful API architecture organised by resource domain under a unified `/api` prefix. The API follows standard HTTP conventions, using appropriate methods for resource operations and consistent JSON request and response formats.
+
+The authentication domain exposes endpoints for registration, login, logout, token refresh, current user profile retrieval, forgot password, and reset password operations. The products domain provides paginated list retrieval with search and filter parameters, individual product retrieval, creation, update, deletion, and QR code generation. The categories domain supports category listing for product form population. The inventory domain provides stock listing with filtering, Stock In, Stock Out, Transfer, and Audit operations, transaction history retrieval, and CSV export for both inventory and transactions. The warehouses domain supports full CRUD operations for warehouse locations. The users domain, restricted to administrators, provides user listing, role listing, and role assignment. The dashboard domain aggregates statistical and chart data into a single endpoint to minimise client round-trips. The upload domain handles product image file uploads with validation.
+
+All protected endpoints require a valid JWT access token. Sensitive mutation endpoints additionally require specific permissions verified through middleware. The client integrates with the API through a centralised service facade that encapsulates all HTTP communication into typed service classes for each domain, using separate public and authenticated HTTP client instances. Axios interceptors handle automatic token attachment, error normalisation, and transparent token refresh, providing a robust integration layer that abstracts low-level HTTP concerns from feature-level application code.
+
+---
+
+## 11. System Architecture Overview
+
+WMS Enterprise adopts a three-tier client-server architecture comprising a presentation tier, an application tier, and a data tier, communicating over standard HTTP and HTTPS protocols.
+
+The **presentation tier** consists of the Next.js web application, which renders the user interface in the browser, manages client-side routing and state, validates user input, and communicates with the application tier through RESTful API calls. Feature modules within the client are organised by business domain, each containing components, hooks, API integration, type definitions, and validation schemas.
+
+The **application tier** consists of the Express API server, which receives HTTP requests, authenticates and authorises callers, executes business logic through controller and service layers, and interacts with the data tier through Prisma ORM. This tier enforces all business rules including stock sufficiency validation, permission checks, and transactional integrity for inventory operations.
+
+The **data tier** consists of the PostgreSQL database, which persistently stores all application data including user accounts, product catalogues, inventory levels, warehouse definitions, and transaction audit records.
+
+Cross-cutting concerns include JWT-based security spanning both client and server, a shared permission model defined consistently across tiers, file storage for uploaded product images served as static assets from the API server, and optional SMTP integration for transactional email. The system is designed for local development deployment with the API on port 3000 and the client on port 3001, with production deployment supported through reverse proxy configuration as documented in the deployment guide.
+
+---
+
+## 12. Benefits Provided to the Business
+
+WMS Enterprise delivers tangible business benefits across operational, managerial, and compliance dimensions.
+
+From an **operational perspective**, the system eliminates reliance on manual spreadsheets by providing a single source of truth for product and inventory data. Stock operations are standardised through formal Stock In, Stock Out, Transfer, and Audit workflows, reducing the likelihood of human error and ensuring consistent processing across all warehouse locations. The separation of product catalogue data from inventory quantities reflects professional warehouse management practice and prevents common data modelling errors that arise when stock levels are embedded within product records.
+
+From a **managerial perspective**, the dashboard module provides immediate visibility into total inventory levels, low-stock conditions, and recent activity without requiring manual report compilation. Graphical analytics enable trend identification over seven-day periods, supporting proactive replenishment decisions. Filterable transaction histories and CSV export capabilities facilitate integration with external accounting and reporting systems.
+
+From a **governance and compliance perspective**, every stock movement is automatically recorded with the identity of the executing user, transaction type, quantity, and timestamp, creating an audit trail that supports internal control requirements and dispute resolution. Role-based access control ensures that staff can only perform actions appropriate to their responsibilities, reducing the risk of unauthorised stock adjustments or data modification.
+
+From a **training and adoption perspective**, the integrated help guide and interactive onboarding tutorial reduce the time required for new staff to become productive with the system, lowering the total cost of ownership associated with software deployment.
+
+---
+
+## 13. How the System Improves Efficiency and Productivity
+
+WMS Enterprise improves organisational efficiency and productivity through several interconnected mechanisms.
+
+**Centralisation of data** eliminates the time wasted searching across multiple spreadsheets or physical records to determine current stock levels. Staff can instantly locate any product, view its quantity at any warehouse, and review its complete movement history through a unified interface, significantly reducing enquiry response times.
+
+**Automated audit trail generation** removes the need for manual logging of stock movements. Previously, warehouse staff might record receipts and dispatches in separate documents that could be lost, duplicated, or inconsistently formatted. The system automatically creates a transaction record for every operation, ensuring complete and accurate documentation without additional administrative effort.
+
+**Real-time inventory visibility** through periodic automatic data refresh on the inventory page ensures that staff work with current information rather than outdated figures. Combined with low-stock alerts on the dashboard, this enables proactive reordering before stockouts occur, preventing lost sales and production delays.
+
+**Role-based workflow optimisation** ensures that operational staff spend time on relevant tasks rather than navigating irrelevant administrative functions. Managers can perform stock operations immediately without requesting administrator intervention, while read-only users can access information without risk of accidental modification.
+
+**Search, filter, and pagination capabilities** across products, inventory, and transactions enable rapid location of specific records within large datasets, replacing time-consuming manual scrolling through spreadsheet rows.
+
+**Data export functionality** allows inventory and transaction data to be extracted for external analysis, reporting, or integration with enterprise resource planning systems, eliminating manual data re-entry.
+
+**Standardised stock operation workflows** with client-side and server-side validation prevent invalid operations such as dispatching more stock than is available, avoiding the productivity losses associated with correcting erroneous records and reconciling discrepancies after the fact.
+
+**Self-service authentication and password recovery** reduce IT support overhead by enabling users to register, authenticate, and recover access independently, while administrators retain control over role assignment and system configuration.
+
+In aggregate, these capabilities transform warehouse management from a fragmented, error-prone manual process into a streamlined, accountable, and data-driven operation, directly supporting the business objectives of accuracy, visibility, and operational control that motivated the development of WMS Enterprise.
+
+---
+
+*This overview is derived from analysis of the WMS Enterprise source codebase and supporting documentation, prepared in accordance with Pearson BTEC Level 5 Higher Nationals in Digital Technologies, Unit 36: Application Development.*
